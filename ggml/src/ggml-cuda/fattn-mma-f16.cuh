@@ -602,6 +602,10 @@ static __device__ __forceinline__ void flash_attn_ext_f16_iter(
     // FIXME this is causing performance regressions on AMD/V100.
 #ifdef TURING_MMA_AVAILABLE
     constexpr bool KV_indirection = true;
+#elif defined(AMD_MFMA_AVAILABLE)
+    // MI100/gfx908: enable row-list indirection so ggml_flash_attn_ext_rows
+    // (unified KV cache) can run on the CDNA MFMA kernel.
+    constexpr bool KV_indirection = true;
 #else
     constexpr bool KV_indirection = use_sparse;
 #endif // TURING_MMA_AVAILABLE
@@ -1430,6 +1434,10 @@ static __device__ __forceinline__ void flash_attn_ext_f16_process_tile(
         constexpr int  k_VKQ_sup    = nbatch_fa;
         // FIXME this is causing performance regressions on AMD/V100.
 #ifdef TURING_MMA_AVAILABLE
+        constexpr bool KV_indirection = true;
+#elif defined(AMD_MFMA_AVAILABLE)
+        // MI100/gfx908: enable row-list indirection so ggml_flash_attn_ext_rows
+        // (unified KV cache) can run on the CDNA MFMA kernel.
         constexpr bool KV_indirection = true;
 #else
         constexpr bool KV_indirection = use_sparse;
